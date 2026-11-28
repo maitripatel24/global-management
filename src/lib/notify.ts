@@ -7,7 +7,9 @@ export async function notifyUser(userId: string, message: string, link?: string)
     prisma.user.findUnique({ where: { id: userId } }),
   ]);
 
-  if (user) {
+  // Off by default: SMTP is configured for password-reset codes, and emailing
+  // every in-app notification would flood inboxes and hit sending limits.
+  if (user && process.env.NOTIFY_BY_EMAIL === "true") {
     void sendMail(user.email, "Office Manager notification", message);
   }
 }

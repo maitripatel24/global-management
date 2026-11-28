@@ -45,6 +45,20 @@ model User {
   notifications   Notification[]
   messageThread   Message[]      @relation("EmployeeThread")
   messagesSent    Message[]      @relation("MessagesSent")
+  passwordReset   PasswordReset?
+}
+
+// One pending "forgot password" code per user. Only a hash of the code is kept.
+model PasswordReset {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  sentAt      DateTime @default(now())
+  // Limits how many codes can be emailed per hour
+  windowStart DateTime @default(now())
+  sendCount   Int      @default(1)
 }
 
 model Task {
