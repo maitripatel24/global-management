@@ -48,14 +48,9 @@ function LoginForm() {
             />
           </div>
           <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                Password
-              </label>
-              <Link href="/forgot-password" className="text-sm font-medium text-slate-600 underline hover:text-slate-900">
-                Forgot password?
-              </Link>
-            </div>
+            <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+              Password
+            </label>
             <div className="relative mt-1">
               <input
                 id="password"
@@ -88,6 +83,12 @@ function LoginForm() {
           >
             {pending ? "Signing in..." : "Sign in"}
           </button>
+
+          <p className="text-center">
+            <Link href="/forgot-password" className="text-sm font-medium text-slate-600 underline hover:text-slate-900">
+              Forgot password?
+            </Link>
+          </p>
         </form>
 
         <p className="mt-5 text-center text-sm text-slate-500">
