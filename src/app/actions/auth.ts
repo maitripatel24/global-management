@@ -142,6 +142,39 @@ export async function signUp(_prevState: SignUpState, formData: FormData): Promi
   return { success: true };
 }
 
+// "Forgot password": the app sends no email, so this asks the admins to set a
+// new password from the Users page. The reply is the same whether or not the
+// account exists, so it can't be used to discover who is registered.
+export async function requestPasswordReset(_prevState: SignUpState, formData: FormData): Promise<SignUpState> {
+  if ((formData.get("website") as string)?.trim()) return { success: true };
+
+  const identifier = (formData.get("identifier") as string)?.trim();
+  if (!identifier || identifier.length > 200) {
+    return { error: "Enter your email or phone number." };
+  }
+
+  try {
+    const user = await withDbRetry(() =>
+      identifier.includes("@")
+        ? prisma.user.findUnique({ where: { email: identifier.toLowerCase() } })
+        : prisma.user.findUnique({ where: { phone: identifier.replace(/\D/g, "") } }),
+    );
+    if (user?.active) {
+      const message = `${user.name} (${user.email}) forgot their password. Use "Reset password" on the Users page.`;
+      // Don't pile up bell entries if they press the button again.
+      const alreadyAsked = await prisma.notification.findFirst({
+        where: { message, read: false },
+        select: { id: true },
+      });
+      if (!alreadyAsked) await notifyAdmins(message, "/admin/users");
+    }
+  } catch {
+    return { error: "Couldn't connect to the server. Please try again in a few seconds." };
+  }
+
+  return { success: true };
+}
+
 export async function logout() {
   await signOut({ redirect: false });
   redirect("/login");
