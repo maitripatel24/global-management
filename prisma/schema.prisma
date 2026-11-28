@@ -68,6 +68,10 @@ model Task {
   priority     TaskPriority @default(MEDIUM)
   status       TaskStatus   @default(PENDING)
   dueDate      DateTime?
+  startDate    DateTime?
+  // Filled in by employees on tasks they create themselves
+  discussedWith  String?
+  estimatedHours Float?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 

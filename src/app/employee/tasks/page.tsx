@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { IconPaperclip, IconBuilding, IconClock, IconInbox } from "@/components/icons";
+import { AddTaskPanel } from "@/components/AddTaskPanel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PriorityBadge } from "@/components/PriorityBadge";
 import { dueUrgency, dueUrgencyStyles } from "@/lib/dueDate";
@@ -9,15 +10,20 @@ import { dueUrgency, dueUrgencyStyles } from "@/lib/dueDate";
 export default async function EmployeeTasksPage() {
   const user = await requireUser("EMPLOYEE");
 
-  const tasks = await prisma.task.findMany({
-    where: { assignedToId: user.id },
-    orderBy: [{ status: "asc" }, { dueDate: "asc" }],
-    include: { company: true, _count: { select: { attachments: true } } },
-  });
+  const [tasks, companies] = await Promise.all([
+    prisma.task.findMany({
+      where: { assignedToId: user.id },
+      orderBy: [{ status: "asc" }, { dueDate: "asc" }],
+      include: { company: true, _count: { select: { attachments: true } } },
+    }),
+    prisma.company.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+  ]);
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-slate-900">My Tasks</h1>
+
+      <AddTaskPanel companies={companies} />
 
       {tasks.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-slate-200 bg-white py-14 text-center text-base text-slate-400">

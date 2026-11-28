@@ -10,6 +10,8 @@ export type TaskFormState = { error?: string; success?: boolean } | undefined;
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024; // 5MB per file
 const MAX_ATTACHMENTS = 5;
+// Vercel rejects requests over about 4.5MB, so an upload has to stay under that.
+const MAX_SELF_UPLOAD_TOTAL = 4 * 1024 * 1024;
 
 export async function createTask(_prevState: TaskFormState, formData: FormData) {
   const admin = await requireUser("ADMIN");
@@ -78,13 +80,46 @@ export async function createSelfTask(_prevState: TaskFormState, formData: FormDa
   const priority = formData.get("priority") as "LOW" | "MEDIUM" | "HIGH";
   const dueDateRaw = formData.get("dueDate") as string;
   const companyId = (formData.get("companyId") as string) || null;
+  const startDateRaw = formData.get("startDate") as string;
+  const discussedWith = (formData.get("discussedWith") as string)?.trim() || null;
+  const hoursRaw = (formData.get("estimatedHours") as string)?.trim();
+  const estimatedHours = hoursRaw ? Number(hoursRaw) : null;
+  const files = formData.getAll("attachments").filter((f): f is File => f instanceof File && f.size > 0);
 
   if (!title || !description) {
     return { error: "Title and description are required." };
   }
+  if (discussedWith && discussedWith.length > 200) {
+    return { error: "The 'Discussed with' text is too long." };
+  }
+  if (estimatedHours !== null && !(estimatedHours > 0 && estimatedHours <= 1000)) {
+    return { error: "Hours to complete must be between 0 and 1000." };
+  }
+  if (startDateRaw && dueDateRaw && dueDateRaw < startDateRaw) {
+    return { error: "Due date cannot be before the start date." };
+  }
+  if (files.length > MAX_ATTACHMENTS) {
+    return { error: `You can attach at most ${MAX_ATTACHMENTS} files.` };
+  }
+  if (files.reduce((sum, f) => sum + f.size, 0) > MAX_SELF_UPLOAD_TOTAL) {
+    return { error: "Attachments are too large. Keep them under 4MB in total." };
+  }
 
   const task = await prisma.task.create({
     data: {
+      startDate: startDateRaw ? new Date(startDateRaw) : null,
+      discussedWith,
+      estimatedHours,
+      attachments: {
+        create: await Promise.all(
+          files.map(async (file) => ({
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            size: file.size,
+            data: Buffer.from(await file.arrayBuffer()),
+          })),
+        ),
+      },
       title,
       description,
       assignedToId: employee.id,

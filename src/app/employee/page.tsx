@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { AddTaskPanel } from "@/components/AddTaskPanel";
 import { StatCard } from "@/components/StatCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { IconTasks, IconCheckCircle, IconInbox, IconClock } from "@/components/icons";
@@ -14,7 +15,7 @@ function todayStart() {
 export default async function EmployeeDashboard() {
   const user = await requireUser("EMPLOYEE");
 
-  const [tasks, todaysUpdate] = await Promise.all([
+  const [tasks, todaysUpdate, companies] = await Promise.all([
     prisma.task.findMany({
       where: { assignedToId: user.id },
       orderBy: [{ status: "asc" }, { dueDate: "asc" }],
@@ -22,6 +23,7 @@ export default async function EmployeeDashboard() {
     prisma.dailyUpdate.findUnique({
       where: { userId_date: { userId: user.id, date: todayStart() } },
     }),
+    prisma.company.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
 
   const openTasks = tasks.filter((t) => t.status === "PENDING" || t.status === "IN_PROGRESS");
@@ -75,6 +77,8 @@ export default async function EmployeeDashboard() {
           </div>
         </Link>
       </div>
+
+      <AddTaskPanel companies={companies} />
 
       <div className="rounded-lg border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-4 py-3">

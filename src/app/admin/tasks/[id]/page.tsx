@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { ReviewTaskForm } from "@/components/ReviewTaskForm";
+import { TaskPlanInfo } from "@/components/TaskPlanInfo";
 import { AttachmentsList } from "@/components/AttachmentsList";
 import { EditTaskForm } from "@/components/EditTaskForm";
 import { toDateInputValue } from "@/lib/dueDate";
@@ -76,6 +77,12 @@ export default async function AdminTaskDetailPage({
         }}
         employees={employees}
         companies={companies}
+      />
+
+      <TaskPlanInfo
+        startDate={task.startDate}
+        estimatedHours={task.estimatedHours}
+        discussedWith={task.discussedWith}
       />
 
       <AttachmentsList attachments={task.attachments} />

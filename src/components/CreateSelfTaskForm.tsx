@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { createSelfTask } from "@/app/actions/tasks";
 import { useToast } from "@/components/Toast";
 import { IconPlus } from "@/components/icons";
@@ -11,6 +11,27 @@ export function CreateSelfTaskForm({ companies }: { companies?: CompanyOption[] 
   const [state, formAction, isPending] = useActionState(createSelfTask, undefined);
   const showToast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  function checkFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    const total = files.reduce((sum, f) => sum + f.size, 0);
+    setFileError(
+      files.length > 5
+        ? "Choose at most 5 files."
+        : total > 4 * 1024 * 1024
+          ? "These files are over 4MB in total. Choose smaller ones."
+          : null,
+    );
+  }
+
+  // Submitted this way (not with `action`) so a rejected form keeps what was typed
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (fileError) return;
+    const data = new FormData(e.currentTarget);
+    startTransition(() => formAction(data));
+  }
 
   useEffect(() => {
     if (state?.success) {
@@ -22,9 +43,9 @@ export function CreateSelfTaskForm({ companies }: { companies?: CompanyOption[] 
   }, [state, showToast]);
 
   return (
-    <form ref={formRef} action={formAction} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={onSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <label className="block text-sm font-semibold text-slate-700">Title</label>
+        <label className="block text-sm font-semibold text-slate-700">Task name</label>
         <input
           name="title"
           required
@@ -37,6 +58,28 @@ export function CreateSelfTaskForm({ companies }: { companies?: CompanyOption[] 
           name="description"
           required
           rows={3}
+          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base transition-colors focus:border-slate-500 focus:outline-none"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-700">Discussed / talked with</label>
+        <input
+          name="discussedWith"
+          maxLength={200}
+          placeholder="Name of the person"
+          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base transition-colors focus:border-slate-500 focus:outline-none"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-700">Hours to complete</label>
+        <input
+          type="number"
+          name="estimatedHours"
+          min="0.25"
+          max="1000"
+          step="0.25"
+          inputMode="decimal"
+          placeholder="e.g. 3"
           className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base transition-colors focus:border-slate-500 focus:outline-none"
         />
       </div>
@@ -70,12 +113,33 @@ export function CreateSelfTaskForm({ companies }: { companies?: CompanyOption[] 
         </select>
       </div>
       <div>
+        <label className="block text-sm font-semibold text-slate-700">Start date</label>
+        <input
+          type="date"
+          name="startDate"
+          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base transition-colors focus:border-slate-500 focus:outline-none"
+        />
+      </div>
+      <div>
         <label className="block text-sm font-semibold text-slate-700">Due date</label>
         <input
           type="date"
           name="dueDate"
           className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base transition-colors focus:border-slate-500 focus:outline-none"
         />
+      </div>
+      <div className="sm:col-span-2">
+        <label className="block text-sm font-semibold text-slate-700">Attach files</label>
+        <input
+          type="file"
+          name="attachments"
+          multiple
+          onChange={checkFiles}
+          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-700"
+        />
+        <p className={`mt-1 text-xs ${fileError ? "text-red-600" : "text-slate-400"}`}>
+          {fileError ?? "Up to 5 files, 4MB in total."}
+        </p>
       </div>
       <div className="sm:col-span-2">
         <button

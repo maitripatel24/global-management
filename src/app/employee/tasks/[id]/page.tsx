@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { TaskStatusActions } from "@/components/TaskStatusActions";
+import { TaskPlanInfo } from "@/components/TaskPlanInfo";
 import { AttachmentsList } from "@/components/AttachmentsList";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PriorityBadge } from "@/components/PriorityBadge";
@@ -58,6 +59,12 @@ export default async function EmployeeTaskDetailPage({
           </span>
         )}
       </div>
+
+      <TaskPlanInfo
+        startDate={task.startDate}
+        estimatedHours={task.estimatedHours}
+        discussedWith={task.discussedWith}
+      />
 
       <div className="rounded-lg border border-slate-200 bg-white p-5">
         <p className="text-base leading-relaxed whitespace-pre-wrap text-slate-700">{task.description}</p>
