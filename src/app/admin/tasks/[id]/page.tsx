@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { getColleagues } from "@/lib/taskAccess";
 import { ReviewTaskForm } from "@/components/ReviewTaskForm";
+import { TaskMembers } from "@/components/TaskMembers";
 import { TaskPlanInfo } from "@/components/TaskPlanInfo";
 import { AttachmentsList } from "@/components/AttachmentsList";
 import { EditTaskForm } from "@/components/EditTaskForm";
@@ -29,6 +31,7 @@ export default async function AdminTaskDetailPage({
       include: {
         assignedTo: true,
         assignedBy: true,
+        members: { include: { user: { select: { id: true, name: true } } } },
         company: true,
         attachments: { select: { id: true, fileName: true, size: true, mimeType: true } },
       },
@@ -40,6 +43,8 @@ export default async function AdminTaskDetailPage({
   if (!task) {
     notFound();
   }
+
+  const colleagues = await getColleagues(null);
 
   return (
     <div className="max-w-2xl space-y-4">
@@ -77,6 +82,14 @@ export default async function AdminTaskDetailPage({
         }}
         employees={employees}
         companies={companies}
+      />
+
+      <TaskMembers
+        taskId={task.id}
+        ownerName={task.assignedTo?.name ?? null}
+        members={task.members.map((m) => m.user)}
+        colleagues={colleagues.filter((c) => c.id !== task.assignedToId)}
+        canEdit
       />
 
       <TaskPlanInfo

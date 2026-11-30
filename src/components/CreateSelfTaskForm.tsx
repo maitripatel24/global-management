@@ -3,11 +3,18 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { createSelfTask } from "@/app/actions/tasks";
 import { useToast } from "@/components/Toast";
+import { MemberPicker } from "@/components/MemberPicker";
 import { IconPlus } from "@/components/icons";
 
 type CompanyOption = { id: string; name: string };
 
-export function CreateSelfTaskForm({ companies }: { companies?: CompanyOption[] }) {
+export function CreateSelfTaskForm({
+  companies,
+  colleagues = [],
+}: {
+  companies?: CompanyOption[];
+  colleagues?: { id: string; name: string }[];
+}) {
   const [state, formAction, isPending] = useActionState(createSelfTask, undefined);
   const showToast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
@@ -127,6 +134,10 @@ export function CreateSelfTaskForm({ companies }: { companies?: CompanyOption[] 
           name="dueDate"
           className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base transition-colors focus:border-slate-500 focus:outline-none"
         />
+      </div>
+      <div className="sm:col-span-2">
+        <label className="block text-sm font-semibold text-slate-700">Add members (optional)</label>
+        <MemberPicker colleagues={colleagues} />
       </div>
       <div className="sm:col-span-2">
         <label className="block text-sm font-semibold text-slate-700">Attach files</label>

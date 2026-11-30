@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { getColleagues, myTasksWhere } from "@/lib/taskAccess";
 import { CreateSelfTaskForm } from "@/components/CreateSelfTaskForm";
 import { StatusBadge } from "@/components/StatusBadge";
 import { IconPaperclip, IconUsers, IconClock, IconInbox } from "@/components/icons";
@@ -15,18 +16,19 @@ export default async function EmployeeCompanyDetailPage({
   const { id } = await params;
   const user = await requireUser("EMPLOYEE");
 
-  const [company, companies] = await Promise.all([
+  const [company, companies, colleagues] = await Promise.all([
     prisma.company.findUnique({
       where: { id },
       include: {
         tasks: {
-          where: { assignedToId: user.id },
+          where: myTasksWhere(user.id),
           orderBy: [{ status: "asc" }, { dueDate: "asc" }],
           include: { assignedBy: true, _count: { select: { attachments: true } } },
         },
       },
     }),
     prisma.company.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    getColleagues(user.id),
   ]);
 
   if (!company) {
@@ -47,7 +49,7 @@ export default async function EmployeeCompanyDetailPage({
 
       <div className="rounded-lg border border-slate-200 bg-white p-6">
         <h2 className="mb-4 text-lg font-semibold text-slate-800">Create a task for yourself</h2>
-        <CreateSelfTaskForm companies={companies} />
+        <CreateSelfTaskForm companies={companies} colleagues={colleagues} />
       </div>
 
       {company.tasks.length === 0 && (

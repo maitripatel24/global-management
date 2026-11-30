@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { getColleagues } from "@/lib/taskAccess";
 import { TaskStatusActions } from "@/components/TaskStatusActions";
+import { TaskMembers } from "@/components/TaskMembers";
 import { TaskPlanInfo } from "@/components/TaskPlanInfo";
 import { AttachmentsList } from "@/components/AttachmentsList";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -20,14 +22,19 @@ export default async function EmployeeTaskDetailPage({
     where: { id },
     include: {
       assignedBy: true,
+      assignedTo: { select: { name: true } },
+      members: { include: { user: { select: { id: true, name: true } } } },
       company: true,
       attachments: { select: { id: true, fileName: true, size: true, mimeType: true } },
     },
   });
 
-  if (!task || task.assignedToId !== user.id) {
+  if (!task || (task.assignedToId !== user.id && !task.members.some((m) => m.userId === user.id))) {
     notFound();
   }
+
+  const isOwner = task.assignedToId === user.id;
+  const colleagues = isOwner ? await getColleagues(user.id) : [];
 
   return (
     <div className="max-w-2xl space-y-4">
@@ -59,6 +66,14 @@ export default async function EmployeeTaskDetailPage({
           </span>
         )}
       </div>
+
+      <TaskMembers
+        taskId={task.id}
+        ownerName={task.assignedTo?.name ?? null}
+        members={task.members.map((m) => m.user)}
+        colleagues={colleagues}
+        canEdit={isOwner}
+      />
 
       <TaskPlanInfo
         startDate={task.startDate}

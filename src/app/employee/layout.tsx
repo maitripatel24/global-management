@@ -23,6 +23,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
           { href: "/employee", label: "Dashboard" },
           { href: "/employee/companies", label: "Companies" },
           { href: "/employee/tasks", label: "My Tasks" },
+          { href: "/employee/calendar", label: "Calendar" },
           { href: "/employee/daily-update", label: "Daily Update" },
           { href: "/employee/chat", label: "Chat" },
           { href: "/employee/guide", label: "Guide" },

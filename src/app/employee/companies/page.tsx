@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { myTasksWhere } from "@/lib/taskAccess";
 import { IconInbox, IconBuilding } from "@/components/icons";
 
 export default async function EmployeeCompaniesPage() {
@@ -11,7 +12,7 @@ export default async function EmployeeCompaniesPage() {
     orderBy: { name: "asc" },
     include: {
       tasks: {
-        where: { assignedToId: user.id },
+        where: myTasksWhere(user.id),
         select: { status: true },
       },
     },

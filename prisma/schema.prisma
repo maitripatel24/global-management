@@ -46,6 +46,8 @@ model User {
   messageThread   Message[]      @relation("EmployeeThread")
   messagesSent    Message[]      @relation("MessagesSent")
   passwordReset   PasswordReset?
+  taskMemberships TaskMember[]
+  events          CalendarEvent[]
 }
 
 // One pending "forgot password" code per user. Only a hash of the code is kept.
@@ -91,6 +93,7 @@ model Task {
 
   workLogEntries WorkLogEntry[]
   attachments    TaskAttachment[]
+  members        TaskMember[]
 }
 
 model Company {
@@ -159,4 +162,27 @@ model Notification {
   link      String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+// Extra people working on a task, besides the one it is assigned to
+model TaskMember {
+  task    Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String
+  addedAt DateTime @default(now())
+
+  @@id([taskId, userId])
+}
+
+model CalendarEvent {
+  id          String   @id @default(cuid())
+  title       String
+  notes       String?
+  category    String   @default("MEETING")
+  date        DateTime
+  startTime   String?
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdById String
+  createdAt   DateTime @default(now())
 }

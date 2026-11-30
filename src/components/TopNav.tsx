@@ -42,7 +42,6 @@ export function TopNav({
             <Logo className={large ? "h-6 w-6 shrink-0 rounded" : "h-5 w-5 shrink-0 rounded"} />
             <span className="truncate">{title}</span>
           </Link>
-          <NavLinks links={links} size={size} />
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <NotificationBell notifications={notifications} />
@@ -67,6 +66,11 @@ export function TopNav({
               <span className="hidden lg:inline">Sign out</span>
             </button>
           </form>
+        </div>
+      </div>
+      <div className="hidden border-t border-slate-100 lg:block">
+        <div className="mx-auto max-w-6xl overflow-x-auto px-4 py-1.5">
+          <NavLinks links={links} size={size} />
         </div>
       </div>
     </header>

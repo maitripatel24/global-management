@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { notifyUser, notifyAdmins } from "@/lib/notify";
+import { myTasksWhere } from "@/lib/taskAccess";
 
 export type TaskFormState = { error?: string; success?: boolean } | undefined;
 
@@ -72,6 +73,16 @@ export async function createTask(_prevState: TaskFormState, formData: FormData) 
   return { success: true };
 }
 
+// Keeps only real, active employees (never trust ids sent by the browser).
+async function activeEmployeeIds(ids: string[], excludeId: string | null) {
+  if (ids.length === 0) return [];
+  const users = await prisma.user.findMany({
+    where: { id: { in: ids.filter((id) => id !== excludeId) }, role: "EMPLOYEE", active: true },
+    select: { id: true },
+  });
+  return users.map((u) => u.id);
+}
+
 export async function createSelfTask(_prevState: TaskFormState, formData: FormData) {
   const employee = await requireUser("EMPLOYEE");
 
@@ -85,6 +96,7 @@ export async function createSelfTask(_prevState: TaskFormState, formData: FormDa
   const hoursRaw = (formData.get("estimatedHours") as string)?.trim();
   const estimatedHours = hoursRaw ? Number(hoursRaw) : null;
   const files = formData.getAll("attachments").filter((f): f is File => f instanceof File && f.size > 0);
+  const memberIds = await activeEmployeeIds(formData.getAll("memberIds") as string[], employee.id);
 
   if (!title || !description) {
     return { error: "Title and description are required." };
@@ -110,6 +122,7 @@ export async function createSelfTask(_prevState: TaskFormState, formData: FormDa
       startDate: startDateRaw ? new Date(startDateRaw) : null,
       discussedWith,
       estimatedHours,
+      members: { create: memberIds.map((userId) => ({ userId })) },
       attachments: {
         create: await Promise.all(
           files.map(async (file) => ({
@@ -131,6 +144,9 @@ export async function createSelfTask(_prevState: TaskFormState, formData: FormDa
   });
 
   await notifyAdmins(`${employee.name} created a task for themselves: "${title}"`, `/admin/tasks/${task.id}`);
+  await Promise.all(
+    memberIds.map((id) => notifyUser(id, `${employee.name} added you to a task: "${title}"`, `/employee/tasks/${task.id}`)),
+  );
 
   revalidatePath("/admin/tasks");
   revalidatePath("/employee");
@@ -196,8 +212,8 @@ export async function updateTask(_prevState: TaskFormState, formData: FormData) 
 export async function updateTaskStatus(taskId: string, status: "IN_PROGRESS" | "DONE") {
   const employee = await requireUser("EMPLOYEE");
 
-  const task = await prisma.task.findUnique({ where: { id: taskId } });
-  if (!task || task.assignedToId !== employee.id) {
+  const task = await prisma.task.findFirst({ where: { id: taskId, ...myTasksWhere(employee.id) } });
+  if (!task) {
     throw new Error("Not authorized to update this task.");
   }
 
@@ -228,11 +244,39 @@ export async function reviewTask(
     },
   });
 
-  if (task.assignedToId) {
-    await notifyUser(task.assignedToId, `Your task "${task.title}" has been reviewed`, `/employee/tasks/${task.id}`);
-  }
+  const members = await prisma.taskMember.findMany({ where: { taskId }, select: { userId: true } });
+  const people = [...(task.assignedToId ? [task.assignedToId] : []), ...members.map((m) => m.userId)];
+  await Promise.all(
+    people.map((id) => notifyUser(id, `Your task "${task.title}" has been reviewed`, `/employee/tasks/${task.id}`)),
+  );
 
   revalidatePath("/admin/tasks");
   revalidatePath(`/admin/tasks/${taskId}`);
   revalidatePath("/employee/tasks");
+}
+
+// Sets who else works on a task. Allowed for admins and the person it is assigned to.
+export async function setTaskMembers(taskId: string, ids: string[]): Promise<{ error?: string }> {
+  const user = await requireUser();
+
+  const task = await prisma.task.findUnique({ where: { id: taskId }, include: { members: true } });
+  if (!task || (user.role !== "ADMIN" && task.assignedToId !== user.id)) {
+    return { error: "You can't change the members of this task." };
+  }
+
+  const memberIds = await activeEmployeeIds(ids, task.assignedToId);
+  const added = memberIds.filter((id) => !task.members.some((m) => m.userId === id));
+
+  await prisma.$transaction([
+    prisma.taskMember.deleteMany({ where: { taskId, userId: { notIn: memberIds } } }),
+    prisma.taskMember.createMany({ data: added.map((userId) => ({ taskId, userId })), skipDuplicates: true }),
+  ]);
+  await Promise.all(
+    added.map((id) => notifyUser(id, `${user.name} added you to a task: "${task.title}"`, `/employee/tasks/${taskId}`)),
+  );
+
+  revalidatePath(`/admin/tasks/${taskId}`);
+  revalidatePath(`/employee/tasks/${taskId}`);
+  revalidatePath("/employee/tasks");
+  return {};
 }

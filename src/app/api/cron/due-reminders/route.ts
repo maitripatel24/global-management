@@ -24,16 +24,19 @@ export async function GET(request: Request) {
       dueReminderSent: false,
       dueDate: { gte: todayStart, lte: twoDaysOut },
     },
+    include: { members: true },
   });
 
   let notified = 0;
   for (const task of dueSoonTasks) {
     if (!task.assignedToId) continue;
-    await notifyUser(
-      task.assignedToId,
-      `Reminder: "${task.title}" is due ${task.dueDate!.toLocaleDateString()}`,
-      `/employee/tasks/${task.id}`,
-    );
+    for (const userId of [task.assignedToId, ...task.members.map((m) => m.userId)]) {
+      await notifyUser(
+        userId,
+        `Reminder: "${task.title}" is due ${task.dueDate!.toLocaleDateString()}`,
+        `/employee/tasks/${task.id}`,
+      );
+    }
     await prisma.task.update({ where: { id: task.id }, data: { dueReminderSent: true } });
     notified++;
   }

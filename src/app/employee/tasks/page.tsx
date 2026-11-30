@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { getColleagues, myTasksWhere } from "@/lib/taskAccess";
 import { IconPaperclip, IconBuilding, IconClock, IconInbox } from "@/components/icons";
 import { AddTaskPanel } from "@/components/AddTaskPanel";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -10,20 +11,21 @@ import { dueUrgency, dueUrgencyStyles } from "@/lib/dueDate";
 export default async function EmployeeTasksPage() {
   const user = await requireUser("EMPLOYEE");
 
-  const [tasks, companies] = await Promise.all([
+  const [tasks, companies, colleagues] = await Promise.all([
     prisma.task.findMany({
-      where: { assignedToId: user.id },
+      where: myTasksWhere(user.id),
       orderBy: [{ status: "asc" }, { dueDate: "asc" }],
       include: { company: true, _count: { select: { attachments: true } } },
     }),
     prisma.company.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    getColleagues(user.id),
   ]);
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-slate-900">My Tasks</h1>
 
-      <AddTaskPanel companies={companies} />
+      <AddTaskPanel companies={companies} colleagues={colleagues} />
 
       {tasks.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-slate-200 bg-white py-14 text-center text-base text-slate-400">
@@ -55,6 +57,11 @@ export default async function EmployeeTasksPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={task.status} size="lg" />
                 <PriorityBadge priority={task.priority} size="lg" />
+                {task.assignedToId !== user.id && (
+                  <span className="rounded-full bg-violet-100 px-3 py-1 text-sm font-medium text-violet-700">
+                    You were added
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">

@@ -15,6 +15,7 @@ import {
   IconX,
   IconBuilding,
   IconLogout,
+  IconCalendar,
 } from "@/components/icons";
 import { logout } from "@/app/actions/auth";
 
@@ -22,6 +23,7 @@ const iconFor = (label: string) => {
   const key = label.toLowerCase();
   if (key.includes("dashboard")) return IconDashboard;
   if (key.includes("compan")) return IconBuilding;
+  if (key.includes("calendar")) return IconCalendar;
   if (key.includes("account")) return IconUsers;
   if (key.includes("employee") || key.includes("user")) return IconUsers;
   if (key.includes("chat")) return IconChat;
@@ -47,7 +49,7 @@ export function NavLinks({
   const large = size === "lg";
 
   return (
-    <nav className={`hidden lg:flex ${large ? "gap-1.5" : "gap-1"}`}>
+    <nav className={`flex ${large ? "gap-1.5" : "gap-1"}`}>
       {links.map((link) => {
         const isActive = isLinkActive(link.href, pathname);
         const Icon = iconFor(link.label);
@@ -55,7 +57,7 @@ export function NavLinks({
           <Link
             key={link.href}
             href={link.href}
-            className={`flex items-center rounded-md font-medium transition-colors ${
+            className={`flex shrink-0 items-center whitespace-nowrap rounded-md font-medium transition-colors ${
               large ? "gap-2 px-3.5 py-2.5 text-base" : "gap-1.5 px-2.5 py-1.5 text-sm"
             } ${
               isActive

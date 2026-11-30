@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { myTasksWhere } from "@/lib/taskAccess";
 import { DailyUpdateForm } from "@/components/DailyUpdateForm";
 
 function todayStart() {
@@ -18,7 +19,7 @@ export default async function DailyUpdatePage() {
 
   const [tasks, existing] = await Promise.all([
     prisma.task.findMany({
-      where: { assignedToId: user.id, status: { in: ["PENDING", "IN_PROGRESS", "DONE"] } },
+      where: { ...myTasksWhere(user.id), status: { in: ["PENDING", "IN_PROGRESS", "DONE"] } },
       select: { id: true, title: true },
     }),
     prisma.dailyUpdate.findUnique({

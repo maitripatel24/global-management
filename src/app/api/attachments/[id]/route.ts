@@ -11,7 +11,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const attachment = await prisma.taskAttachment.findUnique({
     where: { id },
-    include: { task: true },
+    include: { task: { include: { members: true } } },
   });
 
   if (!attachment) {
@@ -20,7 +20,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const isAuthorized =
     session.user.role === "ADMIN" ||
-    attachment.task.assignedToId === session.user.id;
+    attachment.task.assignedToId === session.user.id ||
+    attachment.task.members.some((m) => m.userId === session.user.id);
 
   if (!isAuthorized) {
     return new NextResponse("Forbidden", { status: 403 });
