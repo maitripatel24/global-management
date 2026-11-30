@@ -35,14 +35,23 @@ export function ChatThread({
   }, [employeeId]);
 
   useEffect(() => {
+    // Server actions queue behind each other, so frequent or overlapping checks
+    // delay taps. Skip while the app is in the background or still checking.
+    let busy = false;
     const interval = setInterval(async () => {
-      const fresh = await getMessagesSince(employeeId, latestTimestamp.current);
-      if (fresh.length > 0) {
-        setMessages((prev) => [...prev, ...fresh]);
-        latestTimestamp.current = fresh[fresh.length - 1].createdAt;
-        markThreadRead(employeeId);
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        const fresh = await getMessagesSince(employeeId, latestTimestamp.current);
+        if (fresh.length > 0) {
+          setMessages((prev) => [...prev, ...fresh]);
+          latestTimestamp.current = fresh[fresh.length - 1].createdAt;
+          markThreadRead(employeeId);
+        }
+      } finally {
+        busy = false;
       }
-    }, 3000);
+    }, 8000);
     return () => clearInterval(interval);
   }, [employeeId]);
 
