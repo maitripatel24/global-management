@@ -28,3 +28,12 @@ CREATE TABLE IF NOT EXISTS "CalendarEvent" (
   CONSTRAINT "CalendarEvent_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 ALTER TABLE "CalendarEvent" ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS "EventAttendee" (
+  "eventId" TEXT NOT NULL,
+  "userId"  TEXT NOT NULL,
+  CONSTRAINT "EventAttendee_pkey" PRIMARY KEY ("eventId", "userId"),
+  CONSTRAINT "EventAttendee_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "CalendarEvent"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "EventAttendee_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+ALTER TABLE "EventAttendee" ENABLE ROW LEVEL SECURITY;

@@ -4,12 +4,19 @@ import { startTransition, useActionState, useEffect, useRef } from "react";
 import { createEvent } from "@/app/actions/events";
 import { EVENT_CATEGORIES } from "@/lib/events";
 import { useToast } from "@/components/Toast";
+import { MemberPicker } from "@/components/MemberPicker";
 
 const fieldClass =
   "mt-1 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base focus:border-slate-500 focus:outline-none";
 const labelClass = "block text-sm font-semibold text-slate-700";
 
-export function EventForm({ defaultDate }: { defaultDate: string }) {
+export function EventForm({
+  defaultDate,
+  people,
+}: {
+  defaultDate: string;
+  people: { id: string; name: string }[];
+}) {
   const [state, formAction, isPending] = useActionState(createEvent, undefined);
   const showToast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
@@ -56,6 +63,10 @@ export function EventForm({ defaultDate }: { defaultDate: string }) {
       <div>
         <label className={labelClass}>Notes (optional)</label>
         <input name="notes" maxLength={1000} className={fieldClass} />
+      </div>
+      <div className="sm:col-span-2">
+        <label className={labelClass}>Who will attend (choose one or more)</label>
+        <MemberPicker colleagues={people} name="attendeeIds" />
       </div>
       <div className="sm:col-span-2">
         <button

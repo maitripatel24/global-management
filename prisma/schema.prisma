@@ -48,6 +48,7 @@ model User {
   passwordReset   PasswordReset?
   taskMemberships TaskMember[]
   events          CalendarEvent[]
+  eventsAttending EventAttendee[]
 }
 
 // One pending "forgot password" code per user. Only a hash of the code is kept.
@@ -185,4 +186,15 @@ model CalendarEvent {
   createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
   createdById String
   createdAt   DateTime @default(now())
+  attendees   EventAttendee[]
+}
+
+// Who is expected at a calendar event (admins or employees)
+model EventAttendee {
+  event   CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId String
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String
+
+  @@id([eventId, userId])
 }

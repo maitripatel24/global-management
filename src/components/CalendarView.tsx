@@ -25,11 +25,22 @@ export async function CalendarView({
   const start = new Date(Date.UTC(year, mon - 1, 1));
   const end = new Date(Date.UTC(year, mon, 1));
 
-  const events = await prisma.calendarEvent.findMany({
-    where: { date: { gte: start, lt: end } },
-    orderBy: [{ date: "asc" }, { startTime: "asc" }],
-    include: { createdBy: { select: { name: true } } },
-  });
+  const [events, users] = await Promise.all([
+    prisma.calendarEvent.findMany({
+      where: { date: { gte: start, lt: end } },
+      orderBy: [{ date: "asc" }, { startTime: "asc" }],
+      include: {
+        createdBy: { select: { name: true } },
+        attendees: { include: { user: { select: { id: true, name: true } } } },
+      },
+    }),
+    prisma.user.findMany({
+      where: { active: true },
+      orderBy: [{ role: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, role: true },
+    }),
+  ]);
+  const people = users.map((u) => ({ id: u.id, name: u.role === "ADMIN" ? `${u.name} (Admin)` : u.name }));
 
   const byDay = new Map<string, typeof events>();
   for (const e of events) byDay.set(dayKey(e.date), [...(byDay.get(dayKey(e.date)) ?? []), e]);
@@ -61,7 +72,7 @@ export async function CalendarView({
           Add an event
         </summary>
         <div className="border-t border-slate-100 p-4">
-          <EventForm defaultDate={today.startsWith(current) ? today : `${current}-01`} />
+          <EventForm defaultDate={today.startsWith(current) ? today : `${current}-01`} people={people} />
         </div>
       </details>
 
@@ -123,6 +134,21 @@ export async function CalendarView({
                   {e.startTime ? ` at ${e.startTime}` : ""} · added by {e.createdBy.name}
                 </p>
                 {e.notes && <p className="mt-1 text-sm text-slate-600">{e.notes}</p>}
+                {e.attendees.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-sm text-slate-500">Attending:</span>
+                    {e.attendees.map((a) => (
+                      <span
+                        key={a.userId}
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          a.userId === userId ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {a.userId === userId ? "You" : a.user.name}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-2">
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${EVENT_CATEGORIES[e.category]?.style}`}>
