@@ -44,7 +44,7 @@ export default async function AdminCompaniesPage() {
                 return (
                   <tr key={c.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/companies/${c.id}`} className="font-medium text-slate-800 hover:underline">
+                      <Link prefetch={false} href={`/admin/companies/${c.id}`} className="font-medium text-slate-800 hover:underline">
                         {c.name}
                       </Link>
                     </td>

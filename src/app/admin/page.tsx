@@ -50,6 +50,7 @@ export default async function AdminDashboard() {
 
       {pendingApprovals > 0 && (
         <Link
+          prefetch={false}
           href="/admin/users"
           className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm transition-colors hover:bg-amber-100"
         >
@@ -94,6 +95,7 @@ export default async function AdminDashboard() {
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <h2 className="text-sm font-semibold text-slate-800">Tasks awaiting your review</h2>
             <Link
+              prefetch={false}
               href="/admin/tasks?filter=review"
               className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
             >
@@ -106,7 +108,7 @@ export default async function AdminDashboard() {
               .slice(0, 5)
               .map((t) => (
                 <li key={t.id} className="px-4 py-3 transition-colors hover:bg-slate-50">
-                  <Link href={`/admin/tasks/${t.id}`} className="text-sm font-medium text-slate-800 hover:underline">
+                  <Link prefetch={false} href={`/admin/tasks/${t.id}`} className="text-sm font-medium text-slate-800 hover:underline">
                     {t.title}
                   </Link>
                 </li>
@@ -123,14 +125,14 @@ export default async function AdminDashboard() {
         <div className="rounded-lg border border-slate-200 bg-white">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <h2 className="text-sm font-semibold text-slate-800">Recent daily updates</h2>
-            <Link href="/admin/employees" className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
+            <Link prefetch={false} href="/admin/employees" className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
               View employees <IconArrowRight className="h-3 w-3" />
             </Link>
           </div>
           <ul className="divide-y divide-slate-100">
             {recentUpdates.map((u) => (
               <li key={u.id} className="px-4 py-3 transition-colors hover:bg-slate-50">
-                <Link href={`/admin/employees/${u.userId}`} className="text-sm font-medium text-slate-800 hover:underline">
+                <Link prefetch={false} href={`/admin/employees/${u.userId}`} className="text-sm font-medium text-slate-800 hover:underline">
                   {u.user.name}
                 </Link>
                 <p className="mt-1 line-clamp-2 text-xs text-slate-500">{u.summary}</p>

@@ -15,7 +15,10 @@ type NotificationItem = {
 export function NotificationBell({ notifications }: { notifications: NotificationItem[] }) {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  // Ticked off here straight away, so tapping one doesn't reload the page
+  const [openedIds, setOpenedIds] = useState<string[]>([]);
+  const isRead = (n: NotificationItem) => n.read || openedIds.includes(n.id);
+  const unreadCount = notifications.filter((n) => !isRead(n)).length;
 
   return (
     <div className="relative">
@@ -54,12 +57,16 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
               <Link
                 key={n.id}
                 href={n.link ?? "#"}
+                prefetch={false}
                 onClick={() => {
                   setOpen(false);
-                  if (!n.read) startTransition(() => markNotificationRead(n.id));
+                  if (!isRead(n)) {
+                    setOpenedIds((ids) => [...ids, n.id]);
+                    startTransition(() => markNotificationRead(n.id));
+                  }
                 }}
                 className={`block border-b border-slate-50 px-4 py-3 text-sm hover:bg-slate-50 ${
-                  n.read ? "text-slate-500" : "bg-slate-50/60 font-medium text-slate-800"
+                  isRead(n) ? "text-slate-500" : "bg-slate-50/60 font-medium text-slate-800"
                 }`}
               >
                 {n.message}

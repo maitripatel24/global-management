@@ -53,7 +53,7 @@ export default async function AdminTaskDetailPage({
             {task.company && (
               <>
                 {" · "}
-                <Link href={`/admin/companies/${task.company.id}`} className="hover:underline">
+                <Link prefetch={false} href={`/admin/companies/${task.company.id}`} className="hover:underline">
                   {task.company.name}
                 </Link>
               </>

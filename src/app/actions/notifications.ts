@@ -12,9 +12,8 @@ export async function markNotificationRead(id: string) {
     where: { id, userId: session.user.id },
     data: { read: true },
   });
-
-  revalidatePath("/admin");
-  revalidatePath("/employee");
+  // No revalidatePath: the bell updates itself, and refreshing here made
+  // opening a notification slow.
 }
 
 export async function markAllNotificationsRead() {

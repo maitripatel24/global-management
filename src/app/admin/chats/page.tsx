@@ -35,6 +35,7 @@ export default async function AdminChatsPage() {
             return (
               <li key={emp.id}>
                 <Link
+                  prefetch={false}
                   href={`/admin/chats/${emp.id}`}
                   className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-slate-50"
                 >

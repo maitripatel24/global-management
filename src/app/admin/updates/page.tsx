@@ -49,7 +49,7 @@ export default async function AdminTodaysUpdatesPage() {
             return (
               <li key={emp.id} className="px-4 py-3">
                 <div className="flex items-center justify-between">
-                  <Link href={`/admin/employees/${emp.id}`} className="text-sm font-medium text-slate-800 hover:underline">
+                  <Link prefetch={false} href={`/admin/employees/${emp.id}`} className="text-sm font-medium text-slate-800 hover:underline">
                     {emp.name}
                   </Link>
                   <span className="text-xs text-slate-400">
@@ -91,7 +91,7 @@ export default async function AdminTodaysUpdatesPage() {
           <ul className="divide-y divide-amber-100">
             {pending.map((emp) => (
               <li key={emp.id} className="px-4 py-3">
-                <Link href={`/admin/employees/${emp.id}`} className="text-sm font-medium text-amber-900 hover:underline">
+                <Link prefetch={false} href={`/admin/employees/${emp.id}`} className="text-sm font-medium text-amber-900 hover:underline">
                   {emp.name}
                 </Link>
               </li>

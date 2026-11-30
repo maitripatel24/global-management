@@ -37,6 +37,7 @@ export default async function EmployeeTasksPage() {
           const urgency = dueUrgency(task.dueDate, task.status);
           return (
             <Link
+              prefetch={false}
               key={task.id}
               href={`/employee/tasks/${task.id}`}
               className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300"

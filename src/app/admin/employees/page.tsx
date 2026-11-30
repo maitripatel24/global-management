@@ -69,6 +69,7 @@ export default async function AdminEmployeesPage({
         <div className="flex flex-wrap gap-2">
           {(Object.keys(REPORT_PERIODS) as (keyof typeof REPORT_PERIODS)[]).map((p) => (
             <Link
+              prefetch={false}
               key={p}
               href={periodQuery(p)}
               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
@@ -105,7 +106,7 @@ export default async function AdminEmployeesPage({
             {employeesWithReport.map((emp) => (
               <tr key={emp.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3">
-                  <Link href={`/admin/employees/${emp.id}?period=${activePeriod}`} className="font-medium text-slate-800 hover:underline">
+                  <Link prefetch={false} href={`/admin/employees/${emp.id}?period=${activePeriod}`} className="font-medium text-slate-800 hover:underline">
                     {emp.name}
                   </Link>
                 </td>

@@ -47,7 +47,7 @@ export default async function AdminCompanyDetailPage({
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <Link href="/admin/companies" className="text-xs text-slate-500 hover:text-slate-800">
+          <Link prefetch={false} href="/admin/companies" className="text-xs text-slate-500 hover:text-slate-800">
             &larr; All companies
           </Link>
           <h1 className="mt-1 text-xl font-semibold text-slate-900">
@@ -89,6 +89,7 @@ export default async function AdminCompanyDetailPage({
                   <tr key={task.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
                       <Link
+                        prefetch={false}
                         href={`/admin/tasks/${task.id}`}
                         className="inline-flex items-center gap-1.5 font-medium text-slate-800 hover:underline"
                       >

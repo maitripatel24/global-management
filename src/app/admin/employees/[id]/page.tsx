@@ -111,6 +111,7 @@ export default async function AdminEmployeeDetailPage({
           <div className="flex flex-wrap gap-2">
             {(Object.keys(PERIODS) as (keyof typeof PERIODS)[]).map((p) => (
               <Link
+                prefetch={false}
                 key={p}
                 href={periodQuery(p)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
@@ -171,7 +172,7 @@ export default async function AdminEmployeeDetailPage({
           {completedTasksInRange.map((task) => (
             <li key={task.id} className="flex items-center justify-between px-4 py-3">
               <div>
-                <Link href={`/admin/tasks/${task.id}`} className="text-sm font-medium text-slate-800 hover:underline">
+                <Link prefetch={false} href={`/admin/tasks/${task.id}`} className="text-sm font-medium text-slate-800 hover:underline">
                   {task.title}
                 </Link>
                 <p className="mt-0.5 text-xs text-slate-500">
@@ -197,7 +198,7 @@ export default async function AdminEmployeeDetailPage({
           <ul className="divide-y divide-slate-100">
             {employee.tasksAssigned.map((task) => (
               <li key={task.id} className="flex items-center justify-between px-4 py-3">
-                <Link href={`/admin/tasks/${task.id}`} className="text-sm font-medium text-slate-800 hover:underline">
+                <Link prefetch={false} href={`/admin/tasks/${task.id}`} className="text-sm font-medium text-slate-800 hover:underline">
                   {task.title}
                 </Link>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[task.status]}`}>
@@ -241,6 +242,7 @@ export default async function AdminEmployeeDetailPage({
               </button>
               {hasCustomRange && (
                 <Link
+                  prefetch={false}
                   href={`/admin/employees/${employee.id}`}
                   className="rounded-md border border-slate-200 px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
                 >

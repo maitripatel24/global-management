@@ -36,6 +36,7 @@ export default async function EmployeeCompaniesPage() {
           const myOpen = c.tasks.filter((t) => t.status === "PENDING" || t.status === "IN_PROGRESS").length;
           return (
             <Link
+              prefetch={false}
               key={c.id}
               href={`/employee/companies/${c.id}`}
               className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300"

@@ -68,6 +68,7 @@ export default async function AdminTasksPage({
       <div className="flex flex-wrap gap-2">
         {filters.map((f) => (
           <Link
+            prefetch={false}
             key={f.key}
             href={filterQuery({ filter: f.key === "all" ? undefined : f.key })}
             className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -84,6 +85,7 @@ export default async function AdminTasksPage({
       {companies.length > 0 && (
         <div className="flex flex-wrap gap-2">
           <Link
+            prefetch={false}
             href={filterQuery({ company: undefined })}
             className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               !companyFilter
@@ -95,6 +97,7 @@ export default async function AdminTasksPage({
           </Link>
           {companies.map((c) => (
             <Link
+              prefetch={false}
               key={c.id}
               href={filterQuery({ company: c.id })}
               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
@@ -129,6 +132,7 @@ export default async function AdminTasksPage({
                   <tr key={task.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
                       <Link
+                        prefetch={false}
                         href={`/admin/tasks/${task.id}`}
                         className="inline-flex items-center gap-1.5 font-medium text-slate-800 hover:underline"
                       >

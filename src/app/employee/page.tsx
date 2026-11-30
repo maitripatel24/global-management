@@ -54,6 +54,7 @@ export default async function EmployeeDashboard() {
           size="lg"
         />
         <Link
+          prefetch={false}
           href="/employee/daily-update"
           className={`group flex items-center gap-3 rounded-lg border p-5 transition-all hover:-translate-y-0.5 hover:shadow-md ${
             todaysUpdate ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"
@@ -94,6 +95,7 @@ export default async function EmployeeDashboard() {
           {tasks.map((task) => (
             <li key={task.id}>
               <Link
+                prefetch={false}
                 href={`/employee/tasks/${task.id}`}
                 className="flex items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-slate-50"
               >

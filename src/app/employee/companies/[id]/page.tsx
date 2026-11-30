@@ -36,7 +36,7 @@ export default async function EmployeeCompanyDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/employee/companies" className="text-sm font-medium text-slate-500 hover:text-slate-800">
+        <Link prefetch={false} href="/employee/companies" className="text-sm font-medium text-slate-500 hover:text-slate-800">
           &larr; All companies
         </Link>
         <h1 className="mt-1 text-2xl font-bold text-slate-900">
@@ -62,6 +62,7 @@ export default async function EmployeeCompanyDetailPage({
           const urgency = dueUrgency(task.dueDate, task.status);
           return (
             <Link
+              prefetch={false}
               key={task.id}
               href={`/employee/tasks/${task.id}`}
               className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300"
